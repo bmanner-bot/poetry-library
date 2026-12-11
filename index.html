@@ -57,6 +57,7 @@ background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.08) 20%,transp
 @media (orientation:portrait) and (max-width:600px){
   .stage{width:min(92vw,460px,calc((100dvh - 130px)*.62))}
   .book{aspect-ratio:.62}
+  .book{transform:none!important;position:relative;left:0;cursor:default;touch-action:manipulation}
   .cover{inset:-1.5%}
   .pages{overflow:hidden;border-radius:6px}
   .base{display:none}
@@ -188,6 +189,7 @@ $('pages').addEventListener('click',e=>{
 let sx=null,dragX=0,dragged=false,dragPointer=null,bookOffset=0;
 const bk=$('book');
 bk.addEventListener('pointerdown',e=>{
+  if(isMobile())return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   sx=e.clientX;
   bookOffset=Number.isFinite(parseFloat(bk.dataset.offset))?parseFloat(bk.dataset.offset):0;
@@ -196,6 +198,7 @@ bk.addEventListener('pointerdown',e=>{
   bk.setPointerCapture(e.pointerId);
 });
 bk.addEventListener('pointermove',e=>{
+  if(isMobile())return;
   if(sx===null||e.pointerId!==dragPointer)return;
   dragX=e.clientX-sx;
   if(Math.abs(dragX)>6)dragged=true;
@@ -203,6 +206,11 @@ bk.addEventListener('pointermove',e=>{
   bk.style.transform=`translateX(${nextOffset}px)`;
 });
 bk.addEventListener('pointerup',e=>{
+  if(isMobile()){
+    const r=bk.getBoundingClientRect();
+    if(e.clientX<r.left+r.width/2)go(-1);else go(1);
+    return;
+  }
   if(sx===null||e.pointerId!==dragPointer)return;
   bk.classList.remove('dragging');
   if(bk.hasPointerCapture(e.pointerId))bk.releasePointerCapture(e.pointerId);
