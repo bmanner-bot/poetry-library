@@ -57,12 +57,16 @@ background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.08) 20%,transp
 @media (orientation:portrait) and (max-width:600px){
   .stage{width:min(92vw,460px,calc((100dvh - 130px)*.62))}
   .book{aspect-ratio:.62}
-  .leaf{left:0;width:100%;transform-origin:center;transition:none}
+  .cover{inset:-1.5%}
+  .pages{overflow:hidden;border-radius:6px}
+  .base{display:none}
+  .leaf{left:0;width:100%;transform-origin:center;transition:none;overflow:hidden}
   .leaf.f{transform:none}
   .leaf.mobile-hidden{display:none}
   .leaf.mobile-active{display:block;animation:mobile-page-in .34s ease-out}
   .leaf.mobile-active .back{display:none}
-  .leaf.mobile-active .front{border-radius:6px}
+  .leaf.mobile-active .front{left:0;width:100%;border-radius:6px;background:var(--paper)}
+  .face{padding:9% 8%;font-size:clamp(13px,3.8vw,17px)}
   @keyframes mobile-page-in{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}
 }
 @media (prefers-reduced-motion:reduce){.leaf,.single-sheet.turn-next,.single-sheet.turn-prev{transition-duration:.01s;animation-duration:.01s}}
