@@ -54,6 +54,17 @@ background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.08) 20%,transp
 .bar button:disabled{opacity:.3;cursor:default}
 .hint{display:none;color:#cdbb9c;font-size:12px}
 @media (orientation:portrait) and (max-width:600px){.book{aspect-ratio:.62}}
+@media (orientation:portrait) and (max-width:600px){
+  .stage{width:min(92vw,460px,calc((100dvh - 130px)*.62))}
+  .book{aspect-ratio:.62}
+  .leaf{left:0;width:100%;transform-origin:center;transition:none}
+  .leaf.f{transform:none}
+  .leaf.mobile-hidden{display:none}
+  .leaf.mobile-active{display:block;animation:mobile-page-in .34s ease-out}
+  .leaf.mobile-active .back{display:none}
+  .leaf.mobile-active .front{border-radius:6px}
+  @keyframes mobile-page-in{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}
+}
 @media (prefers-reduced-motion:reduce){.leaf,.single-sheet.turn-next,.single-sheet.turn-prev{transition-duration:.01s;animation-duration:.01s}}
 </style>
 </head>
@@ -80,7 +91,8 @@ const BOOKS = [
 // ─────────────────────────────────────────────────
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-let cur=null,pages=[],pos=0,lastSpine=null,turning=false,leaves=[];
+let cur=null,pages=[],pos=0,lastSpine=null,turning=false,leaves=[],curIndex=0,lastMobile=false;
+const isMobile=()=>window.matchMedia('(orientation:portrait) and (max-width:600px)').matches;
 
 // 서가
 const per=5, rows=Math.max(2,Math.ceil(BOOKS.length/per));
@@ -95,6 +107,7 @@ function poemPage(p,idx){
 }
 function openBook(i){
   cur=BOOKS[i];
+  curIndex=i;
   pos=0;
   $('book').style.transform='';
   $('book').dataset.offset='0';
@@ -103,18 +116,26 @@ function openBook(i){
     ? cur.poems.map((p,k)=>poemPage(p,k))
     : [`<div class="in"><h3>새 시를 기다리는 책장</h3><div class="pb">이 시집에는 아직 시가 없습니다.</div></div>`];
   pages=[`<div class="in"><div class="tt">${esc(cur.title)}</div><div class="ts">${esc(cur.sub)}</div><div class="ta">${esc(AUTHOR)}</div></div>`,...poemPages,`<div class="in"><div class="ts">— 끝 —</div></div>`];
-  const leafCount=Math.ceil(pages.length/2);
+  const mobile=isMobile();
+  const leafCount=mobile?pages.length:Math.ceil(pages.length/2);
   $('pages').innerHTML='<div class="base l"></div>'+Array.from({length:leafCount},(_,k)=>{
-    const front=pages[2*k]||'';
-    const back=pages[2*k+1]||'';
+    const front=mobile?pages[k]:pages[2*k]||'';
+    const back=mobile?'':pages[2*k+1]||'';
     return `<div class="leaf" data-leaf="${k}"><div class="face front">${front}</div><div class="face back">${back}</div></div>`;
   }).join('');
   leaves=[...document.querySelectorAll('.leaf')];
+  lastMobile=mobile;
   $('reader').classList.add('open');
   size();layout();$('close').focus();
 }
 function layout(){
   leaves.forEach((el,k)=>{
+    if(isMobile()){
+      el.classList.toggle('mobile-hidden',k!==pos);
+      el.classList.toggle('mobile-active',k===pos);
+      el.style.zIndex=k===pos?'2':'1';
+      return;
+    }
     el.classList.toggle('f',k<pos);
     el.style.zIndex=el.classList.contains('f')?k+1:leaves.length-k;
   });
@@ -126,6 +147,11 @@ function go(d){
   if(turning||next<0||next>=leaves.length)return;
   turning=true;
   pos=next;
+  if(isMobile()){
+    layout();
+    turning=false;
+    return;
+  }
   leaves.forEach((el,k)=>{
     el.classList.toggle('f',k<pos);
     el.style.zIndex=el.classList.contains('f')?k+1:leaves.length-k;
@@ -199,6 +225,13 @@ bk.addEventListener('pointercancel',()=>{
 document.addEventListener('keydown',e=>{
   if(!$('reader').classList.contains('open'))return;
   if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')close();
+});
+window.addEventListener('resize',()=>{
+  if(!$('reader').classList.contains('open'))return;
+  const nowMobile=isMobile();
+  if(nowMobile!==lastMobile){
+    openBook(curIndex);
+  }
 });
 </script>
 </body>
