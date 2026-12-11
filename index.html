@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나의 시집 서가</title>
+<meta name="claude:search" content="도서관 책장처럼 꾸민 시집 서가 페이지. 1집, 2집 같은 시집 책등을 누르면 책이 펼쳐지고, 한 펼침면에 시 두 편이 보이며 종이책처럼 페이지가 넘어간다. 따뜻한 나무 책장과 명조체 글씨. 개인 시집, 시 모음, 온라인 서재.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#f3e8d4;--bg2:#d8c19b;--ink:#2b1d12;--sub:#6b5440;--wood:#8a5a34;--wood2:#5c3820;--in:#3b2415;--paper:#fbf6ea;--paper2:#efe4cc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2c1f15;--bg2:#120b07;--ink:#f3e7d3;--sub:#b9a58b;--in:#24160c}}
+:root[data-theme="dark"]{--bg1:#2c1f15;--bg2:#120b07;--ink:#f3e7d3;--sub:#b9a58b;--in:#24160c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{min-height:100%;background:radial-gradient(ellipse at 50% 0%,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:'Nanum Myeongjo','Batang','Noto Serif KR',serif;overflow-x:hidden}
+header{text-align:center;padding:34px 16px 18px}
+h1{margin:0;font-size:clamp(26px,6vw,40px);letter-spacing:.12em}
+header p{margin:8px 0 0;color:var(--sub);font-size:14px}
+.case{max-width:620px;margin:6px auto 40px;padding:14px;background:var(--in);border:12px solid var(--wood);border-radius:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 20px 40px rgba(0,0,0,.35)}
+.shelf{display:flex;align-items:flex-end;gap:3px;height:214px;padding:0 10px;border-bottom:14px solid var(--wood2);box-shadow:0 8px 10px -4px rgba(0,0,0,.6)}
+.shelf+.shelf{margin-top:6px}
+.spine{position:relative;flex:none;width:var(--w);height:var(--h);padding:16px 0;border:0;border-radius:3px 3px 0 0;cursor:pointer;color:#f6e7c0;font:inherit;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:space-between;
+background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.08) 20%,transparent 60%,rgba(0,0,0,.35)),var(--c);box-shadow:2px 0 4px rgba(0,0,0,.5);transition:transform .25s}
+.spine:hover,.spine:focus-visible{transform:translateY(-12px);outline:none}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:3px;background:#d9b765;opacity:.85}
+.spine::before{top:9px}.spine::after{bottom:9px}
+.spine b{font-size:22px;letter-spacing:.1em}
+.spine small{font-size:11px;opacity:.8}
+#reader{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,6,3,.86);padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+#reader.open{display:flex;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.stage{width:min(92vw,680px,calc((100dvh - 130px)*.72));margin-top:6px}
+.book{position:relative;aspect-ratio:.72;perspective:2600px;--u:6;transition:transform .28s cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:pan-y}
+.book.dragging{cursor:grabbing;transition:none}
+.cover{position:absolute;inset:-2.6%;border-radius:8px;background:var(--c);box-shadow:0 30px 60px rgba(0,0,0,.65)}
+.pages{position:absolute;inset:0;cursor:pointer}
+.leaf{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+.leaf.f{transform:rotateY(-180deg)}
+.base{position:absolute;inset:0;background:var(--paper2);box-shadow:inset 14px 0 18px -10px rgba(0,0,0,.3)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;padding:9% 8%;color:#2b1d12;font-size:16px;text-align:center}
+.face::-webkit-scrollbar{display:none}
+.in{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.front{background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 9%),var(--paper);border-radius:0 4px 4px 0}
+.back{transform:rotateY(180deg);background:linear-gradient(270deg,rgba(0,0,0,.2),transparent 9%),var(--paper);border-radius:4px 0 0 4px}
+.face h3{margin:0 0 1.1em;font-size:1.25em}
+.pb{white-space:pre-wrap;line-height:1.85;text-align:left;word-break:keep-all;overflow-wrap:break-word}
+.no{position:absolute;bottom:4.5%;font-size:.7em;opacity:.55}
+.tt{font-size:2.6em;font-weight:700;letter-spacing:.1em}.ts{margin-top:.8em;opacity:.7}.ta{margin-top:2.4em;font-size:.9em;letter-spacing:.2em}
+.bar{display:flex;align-items:center;gap:14px;color:#e9dcc3;font-size:14px}
+.bar button{font:inherit;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 16px;cursor:pointer}
+.bar button:disabled{opacity:.3;cursor:default}
+.hint{display:none;color:#cdbb9c;font-size:12px}
+@media (orientation:portrait) and (max-width:600px){.book{aspect-ratio:.62}}
+@media (prefers-reduced-motion:reduce){.leaf,.single-sheet.turn-next,.single-sheet.turn-prev{transition-duration:.01s;animation-duration:.01s}}
+</style>
+</head>
+<body>
+<header><h1>나의 시집</h1><p>책등을 눌러 펼쳐 보세요</p></header>
+<main class="case" id="case" aria-label="시집 서가"></main>
+<section id="reader" aria-label="시집 읽기">
+  <div class="stage"><div class="book" id="book"><div class="cover"></div><div class="pages" id="pages"></div></div></div>
+  <div class="bar"><button id="prev" aria-label="이전">◀</button><span id="ind"></span><button id="next" aria-label="다음">▶</button><button id="close">서가로</button></div>
+  <div class="hint">휴대폰을 가로로 돌리면 더 크게 보여요</div>
+</section>
+<script>
+// ── 여기만 고치면 됩니다 ─────────────────────────────
+// 시집을 추가하려면 BOOKS 안에 { title, sub, color, poems:[{t:'제목', b:'본문(줄바꿈은 \n)'}] } 를 더하세요.
+const AUTHOR = 'Taeyoon';
+const BOOKS = [
+ {title:'1집', sub:'첫 번째 시집', color:'#7b2d26', poems:[
+  {t:'지방들의 어리석음', b:'자유라는 뱃속에서 자유롭지않게 살아가고있는 지방들에게 말한다\n\n배의부품으로서 행동을 충실히 하는 지방들은\n매일 틀린그림찾기를 하며 정답을 억지로라도\n찾아내는 행동을 하고 죄인으로 낙인시킨다\n\n사려를 버리고 재미만을 추구하는 지방들로서\n벗어나니 어딨는지 보이기시작한 정답\n\n어둠속에 있는답, 주사위의 뒷면에 가려진 가짜의 가치에 대해서 들려줘!\n무엇이 진실이고 거짓인지 모르는 세상\n\n모조품으로서 행동을 하든 주사위의 앞면대로 행동하든 나는,나로써 의태하고있다'},
+  {t:'밤의히어로의 꿈', b:'매일매일 혼자서 사적제재\n누군가를 돕기도,적을 죽이기도\n빔 한번으로 일어나는 기적적인 일\n\n학교도 TV도 잡지도\n일상적인것만을 추구하는건 진절머리가 나기에\n오늘밤만큼은 약속을 어기고,\n내마음대로, 괴물과의 투쟁으로  지구를 구해\n\n눈에 띄지않는다는 이유로 외면받는 나\n어째서 숨겨야만하지?\n망념의 속박\n정말정말로 비참한 규율이야\n\n그러나 벌을 받는다하더라도, 원하고픈 미래를 없애거나 땅에 묻을수는 없어\n이런 나를 용서해주기를\n\n나이를 먹기 싫지만 자연의 섭리\n나이가들면 과거를 잊어버리기에, 일기장으로 만든 약속의 증표를 기억해\n\n미래의 나와 약속'}]},
+ {title:'2집', sub:'곧 채워질 시집', color:'#27406b', poems:[]},
+ {title:'3집', sub:'곧 채워질 시집', color:'#2f5d46', poems:[]},
+ {title:'4집', sub:'곧 채워질 시집', color:'#8a5a1f', poems:[]}
+];
+// ─────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let cur=null,pages=[],pos=0,lastSpine=null,turning=false,leaves=[];
+
+// 서가
+const per=5, rows=Math.max(2,Math.ceil(BOOKS.length/per));
+$('case').innerHTML=Array.from({length:rows},(_,r)=>'<div class="shelf">'+BOOKS.slice(r*per,r*per+per).map((b,j)=>{
+  const i=r*per+j;
+  return `<button class="spine" data-i="${i}" style="--c:${b.color};--w:${46+(i*13)%14}px;--h:190px" aria-label="${esc(b.title)} ${esc(b.sub)}"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></button>`;
+}).join('')+'</div>').join('');
+$('case').addEventListener('click',e=>{const s=e.target.closest('.spine');if(s){lastSpine=s;openBook(+s.dataset.i)}});
+
+function poemPage(p,idx){
+  return `<div class="in"><h3>${esc(p.t)}</h3><div class="pb">${esc(p.b)}</div></div><div class="no">${idx+1}</div>`;
+}
+function openBook(i){
+  cur=BOOKS[i];
+  pos=0;
+  $('book').style.transform='';
+  $('book').style.setProperty('--c',cur.color);
+  const poemPages=cur.poems.length
+    ? cur.poems.map((p,k)=>poemPage(p,k))
+    : [`<div class="in"><h3>새 시를 기다리는 책장</h3><div class="pb">이 시집에는 아직 시가 없습니다.</div></div>`];
+  pages=[`<div class="in"><div class="tt">${esc(cur.title)}</div><div class="ts">${esc(cur.sub)}</div><div class="ta">${esc(AUTHOR)}</div></div>`,...poemPages,`<div class="in"><div class="ts">— 끝 —</div></div>`];
+  const leafCount=Math.ceil(pages.length/2);
+  $('pages').innerHTML='<div class="base l"></div>'+Array.from({length:leafCount},(_,k)=>{
+    const front=pages[2*k]||'';
+    const back=pages[2*k+1]||'';
+    return `<div class="leaf" data-leaf="${k}"><div class="face front">${front}</div><div class="face back">${back}</div></div>`;
+  }).join('');
+  leaves=[...document.querySelectorAll('.leaf')];
+  $('reader').classList.add('open');
+  size();layout();$('close').focus();
+}
+function layout(){
+  leaves.forEach((el,k)=>{
+    el.classList.toggle('f',k<pos);
+    el.style.zIndex=el.classList.contains('f')?k+1:leaves.length-k;
+  });
+  $('ind').textContent=(pos+1)+' / '+leaves.length;
+  $('prev').disabled=pos===0;$('next').disabled=pos===leaves.length-1;
+}
+function go(d){
+  const next=pos+d;
+  if(turning||next<0||next>=leaves.length)return;
+  turning=true;
+  pos=next;
+  leaves.forEach((el,k)=>{
+    el.classList.toggle('f',k<pos);
+    el.style.zIndex=el.classList.contains('f')?k+1:leaves.length-k;
+  });
+  const moving=d>0?leaves[pos-1]:leaves[pos];
+  if(moving)moving.style.zIndex='100';
+  $('ind').textContent=(pos+1)+' / '+leaves.length;
+  $('prev').disabled=pos===0;$('next').disabled=pos===leaves.length-1;
+
+  setTimeout(()=>{
+    layout();
+    turning=false;
+  },1000);
+}
+function size(){
+  const bk=$('book'),u=bk.clientWidth/100;bk.style.setProperty('--u',u);
+  const base=Math.min(Math.max(u*3.3,13),21);
+  document.querySelectorAll('.face').forEach(f=>{let s=base;f.style.fontSize=s+'px';while(f.scrollHeight>f.clientHeight+1&&s>12){s-=.5;f.style.fontSize=s+'px'}});
+}
+new ResizeObserver(size).observe($('book'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+function close(){$('reader').classList.remove('open');if(lastSpine)lastSpine.focus()}
+
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('close').onclick=close;
+$('pages').addEventListener('click',e=>{
+  if(dragged)return;
+  const r=$('pages').getBoundingClientRect();
+  go(e.clientX>r.left+r.width/2?1:-1);
+});
+let sx=null,dragX=0,dragged=false,dragPointer=null,bookOffset=0;
+const bk=$('book');
+bk.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  sx=e.clientX;
+  bookOffset=Number.isFinite(parseFloat(bk.dataset.offset))?parseFloat(bk.dataset.offset):0;
+  dragX=0;dragged=false;dragPointer=e.pointerId;
+  bk.classList.add('dragging');
+  bk.setPointerCapture(e.pointerId);
+});
+bk.addEventListener('pointermove',e=>{
+  if(sx===null||e.pointerId!==dragPointer)return;
+  dragX=e.clientX-sx;
+  if(Math.abs(dragX)>6)dragged=true;
+  const nextOffset=bookOffset+dragX;
+  bk.style.transform=`translateX(${nextOffset}px)`;
+});
+bk.addEventListener('pointerup',e=>{
+  if(sx===null||e.pointerId!==dragPointer)return;
+  bk.classList.remove('dragging');
+  if(bk.hasPointerCapture(e.pointerId))bk.releasePointerCapture(e.pointerId);
+  bookOffset=bookOffset+dragX;
+  bk.dataset.offset=String(bookOffset);
+  bk.style.transform=`translateX(${bookOffset}px)`;
+  setTimeout(()=>{dragged=false},0);
+  sx=null;dragX=0;dragPointer=null;
+});
+bk.addEventListener('pointercancel',()=>{
+  bk.classList.remove('dragging');
+  bookOffset=bookOffset+dragX;
+  bk.dataset.offset=String(bookOffset);
+  bk.style.transform=`translateX(${bookOffset}px)`;
+  sx=null;dragX=0;dragged=false;dragPointer=null;
+});
+document.addEventListener('keydown',e=>{
+  if(!$('reader').classList.contains('open'))return;
+  if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')close();
+});
+</script>
+</body>
+</html>
