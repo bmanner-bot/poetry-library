@@ -32,14 +32,15 @@ background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.08) 20%,transp
 #reader{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,6,3,.86);padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
 #reader.open{display:flex;animation:fade .35s}
 @keyframes fade{from{opacity:0}}
-.stage{width:min(92vw,680px,calc((100dvh - 130px)*.72));margin-top:6px}
-.book{position:relative;aspect-ratio:.72;perspective:2600px;--u:6;transition:transform .28s cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:pan-y}
-.book.dragging{cursor:grabbing;transition:none}
+.stage{width:min(92vw,460px,calc((100dvh - 130px)*.62));margin-top:6px}
+.book{position:relative;aspect-ratio:.62;perspective:none;--u:6;transform:none!important;transition:none!important;cursor:default;touch-action:none}
 .cover{position:absolute;inset:-2.6%;border-radius:8px;background:var(--c);box-shadow:0 30px 60px rgba(0,0,0,.65)}
 .pages{position:absolute;inset:0;cursor:pointer}
-.leaf{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
-.leaf.f{transform:rotateY(-180deg)}
-.base{position:absolute;inset:0;background:var(--paper2);box-shadow:inset 14px 0 18px -10px rgba(0,0,0,.3)}
+.leaf{position:absolute;top:0;left:0;width:100%;height:100%;transform:none!important;transform-style:flat;transition:none}
+.leaf.f{transform:none!important}
+.leaf.mobile-hidden{display:none}
+.leaf.mobile-active{display:block}
+.base{display:none}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;padding:9% 8%;color:#2b1d12;font-size:16px;text-align:center}
 .face::-webkit-scrollbar{display:none}
 .in{min-height:100%;display:flex;flex-direction:column;justify-content:center}
@@ -97,8 +98,8 @@ const BOOKS = [
 // ─────────────────────────────────────────────────
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-let cur=null,pages=[],pos=0,lastSpine=null,turning=false,leaves=[],curIndex=0,lastMobile=false;
-const isMobile=()=>window.matchMedia('(max-width:768px)').matches;
+let cur=null,pages=[],pos=0,lastSpine=null,turning=false,leaves=[],curIndex=0,lastMobile=true;
+const isMobile=()=>true;
 
 // 서가
 const per=5, rows=Math.max(2,Math.ceil(BOOKS.length/per));
@@ -186,53 +187,8 @@ function close(){$('reader').classList.remove('open');if(lastSpine)lastSpine.foc
 
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('close').onclick=close;
 $('pages').addEventListener('click',e=>{
-  if(dragged)return;
   const r=$('pages').getBoundingClientRect();
   go(e.clientX>r.left+r.width/2?1:-1);
-});
-let sx=null,dragX=0,dragged=false,dragPointer=null,bookOffset=0;
-const bk=$('book');
-bk.addEventListener('pointerdown',e=>{
-  if(isMobile())return;
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  sx=e.clientX;
-  bookOffset=Number.isFinite(parseFloat(bk.dataset.offset))?parseFloat(bk.dataset.offset):0;
-  dragX=0;dragged=false;dragPointer=e.pointerId;
-  bk.classList.add('dragging');
-  bk.setPointerCapture(e.pointerId);
-});
-bk.addEventListener('pointermove',e=>{
-  if(isMobile())return;
-  if(sx===null||e.pointerId!==dragPointer)return;
-  dragX=e.clientX-sx;
-  if(Math.abs(dragX)>6)dragged=true;
-  const nextOffset=bookOffset+dragX;
-  bk.style.transform=`translateX(${nextOffset}px)`;
-});
-bk.addEventListener('pointerup',e=>{
-  if(isMobile())return;
-  if(sx===null||e.pointerId!==dragPointer)return;
-  bk.classList.remove('dragging');
-  if(bk.hasPointerCapture(e.pointerId))bk.releasePointerCapture(e.pointerId);
-  bookOffset=bookOffset+dragX;
-  bk.dataset.offset=String(bookOffset);
-  bk.style.transform=`translateX(${bookOffset}px)`;
-  if(Math.abs(dragX)<=6){
-    dragged=true;
-    const r=bk.getBoundingClientRect();
-    go(e.clientX<r.left+r.width/2?-1:1);
-  }else if(Math.abs(dragX)>50){
-    go(dragX<0?1:-1);
-  }
-  setTimeout(()=>{dragged=false},0);
-  sx=null;dragX=0;dragPointer=null;
-});
-bk.addEventListener('pointercancel',()=>{
-  bk.classList.remove('dragging');
-  bookOffset=bookOffset+dragX;
-  bk.dataset.offset=String(bookOffset);
-  bk.style.transform=`translateX(${bookOffset}px)`;
-  sx=null;dragX=0;dragged=false;dragPointer=null;
 });
 document.addEventListener('keydown',e=>{
   if(!$('reader').classList.contains('open'))return;
